@@ -86,9 +86,20 @@ sed -i '/rule-providers.yaml/s/cn:/ru:/' "$MODIFY" || fail "Could not update pro
 sed -i '/预下载cn\.mrs数据库/c\    #Pre-download Russian geosite database' "$CHECK" || fail "Could not update clash_check.sh comment"
 sed -i '/check_geo ruleset\/cn\.mrs/c\    [ "$dns_mod" = "mix" ] || [ "$dns_mod" = "route" ] \&\& ! grep -Eq '\''^[[:space:]]*ru:'\'' "$CRASHDIR"/yamls/*.yaml \&\& check_geo_ru' "$CHECK" || fail "Could not update clash_check.sh"
 
+if ! grep -qF '[ ! -d "$TMPDIR"/ruleset ] && mkdir -p "$TMPDIR"/ruleset' "$BFSTART"; then
+    grep -qF '[ ! -d "$TMPDIR" ] && mkdir -p "$TMPDIR"' "$BFSTART" || fail "TMPDIR initialization line not found in bfstart.sh"
+    sed -i '/\[ ! -d "\$TMPDIR" \] \&\& mkdir -p "\$TMPDIR"/a\    [ ! -d "$TMPDIR"/ruleset ] \&\& mkdir -p "$TMPDIR"/ruleset' "$BFSTART" || fail "Could not create ruleset directory in bfstart.sh"
+fi
+
 if ! grep -qF '. "$CRASHDIR"/starts/check_geo_ru.sh' "$BFSTART"; then
     sed -i '/starts\/check_geo\.sh/a . "$CRASHDIR"/starts/check_geo_ru.sh' "$BFSTART" || fail "Could not update bfstart.sh"
 fi
+
+RULESET_DIR="$CRASHDIR/ruleset"
+mkdir -p "$RULESET_DIR" || fail "Could not create ruleset directory"
+for name in ads category-ads category-ai category-ru discord-voice discord onedrive openai ru-blocked rutracker telegram-ips telegram whatsapp youtube; do
+    ln -sfn "/tmp/ShellCrash/ruleset/$name.mrs" "$RULESET_DIR/$name.mrs" || fail "Could not create ruleset link: $name.mrs"
+done
 
 sed -i 's/CN domains use DIRECT-DNS/RU domains use DIRECT-DNS/g' "$EN" || fail "Could not update English DNS descriptions"
 sed -i 's/CN域名DIRECT-DNS/RU域名DIRECT-DNS/g' "$CHS" || fail "Could not update Chinese DNS descriptions"
