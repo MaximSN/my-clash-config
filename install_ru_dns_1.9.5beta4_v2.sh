@@ -95,11 +95,11 @@ FUNC
     [ "$?" = "0" ] || fail "Could not create check_geo_ru.sh"
 fi
 
-sed -i \
-    -e 's/rule-set:cn/rule-set:ru/g' \
-    -e 's/${space}cn:/${space}ru:/' \
-    -e 's#./ruleset/cn.mrs#./ruleset/category-ru.mrs#g' \
-    -e 's#https://testingcf.jsdelivr.net/gh/juewuy/ShellCrash@update/bin/geodata/mrs_geosite_cn.mrs#https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ru.mrs#g' \
+sed -i \\
+    -e 's/rule-set:cn/rule-set:ru/g' \\
+    -e 's/\${space}cn:/\${space}ru:/' \\
+    -e 's#./ruleset/cn.mrs#./ruleset/category-ru.mrs#g' \\
+    -e 's#https://testingcf.jsdelivr.net/gh/juewuy/ShellCrash@update/bin/geodata/mrs_geosite_cn.mrs#https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ru.mrs#g' \\
     "$MODIFY" || fail "Could not update clash_modify.sh"
 
 sed -i '/rule-providers.yaml/s/cn:/ru:/' "$MODIFY" || fail "Could not update provider key in clash_modify.sh"
